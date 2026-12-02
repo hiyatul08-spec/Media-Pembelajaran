@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Media Pembelajaran Interaktif Kurikulum Merdeka</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- PptxGenJS CDN untuk Export ke PowerPoint (.pptx) -->
+    <script src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-area { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
+            body { background-color: white !important; font-size: 11pt; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            .tab-content.hidden { display: none !important; }
+            .print-only { display: block !important; }
+            .screen-only { display: none !important; }
+        }
+        /* Animasi Flip Kartu */
+        .perspective { perspective: 1000px; }
+        .flip-inner { transition: transform 0.6s; transform-style: preserve-3d; position: relative; width: 100%; height: 100%; }
+        .flipped .flip-inner { transform: rotateY(180deg); }
+        .flip-front, .flip-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .flip-back { transform: rotateY(180deg); }
+        /* Mode Fullscreen Presentasi */
+        .fullscreen-slide {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important;
+            border-radius: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            padding: 3rem !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800">
+
+    <!-- Header Navbar -->
+    <header class="bg-indigo-900 text-white px-6 py-3 flex justify-between items-center shadow-md no-print">
+        <div class="flex items-center space-x-3">
+            <i class="fa-solid fa-display text-2xl text-amber-400"></i>
+            <div>
+                <h1 class="font-bold text-base md:text-lg leading-tight">Generator Media Pembelajaran Interaktif</h1>
+                <p class="text-xs text-indigo-200">Slide Presentasi Kelas, Kartu Konsep (Flashcard), Infografis Peta Konsep, Studi Kasus & Kuis Interaktif</p>
+            </div>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="downloadMediaHTML()" class="bg-amber-500 hover:bg-amber-600 text-indigo-950 text-xs md:text-sm px-3 py-2 rounded-lg font-bold transition flex items-center gap-1.5 shadow">
+                <i class="fa-solid fa-file-code"></i> Download Media Offline (.HTML)
+            </button>
+            <button onclick="downloadWordMedia()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs md:text-sm px-3 py-2 rounded-lg font-medium transition flex items-center gap-1.5 shadow">
+                <i class="fa-solid fa-file-word"></i> Download Handout (.DOCX)
+            </button>
+            <button onclick="downloadPPTMedia()" class="bg-orange-600 hover:bg-orange-700 text-white text-xs md:text-sm px-3 py-2 rounded-lg font-bold transition flex items-center gap-1.5 shadow">
+                <i class="fa-solid fa-file-powerpoint"></i> Download PPT (.PPTX)
+            </button>
+        </div>
+    </header>
+
+    <div class="max-w-[1600px] mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- PANEL KIRI: PENGATURAN MEDIA AJAR -->
+        <aside class="lg:col-span-4 xl:col-span-3 bg-white p-5 rounded-xl shadow-sm border border-slate-200 h-fit no-print">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b">
+                <h2 class="font-bold text-indigo-900 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> Pengaturan Media
+                </h2>
+                <span class="text-xs text-indigo-600 cursor-pointer font-medium hover:underline" onclick="resetForm()">Reset</span>
+            </div>
+
+            <form id="formPengaturanMedia" onsubmit="generateMedia(event)" class="space-y-4">
+                
+                <!-- JENJANG & KELAS -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jenjang & Kelas / Fase</label>
+                    <select id="inputJenjang" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-indigo-500">
+                        <option value="SD_1">SD / MI - Kelas 1 (Fase A)</option>
+                        <option value="SD_2">SD / MI - Kelas 2 (Fase A)</option>
+                        <option value="SD_3">SD / MI - Kelas 3 (Fase B)</option>
+                        <option value="SD_4">SD / MI - Kelas 4 (Fase B)</option>
+                        <option value="SD_5">SD / MI - Kelas 5 (Fase C)</option>
+                        <option value="SD_6">SD / MI - Kelas 6 (Fase C)</option>
+                        <option value="SMP_7" selected>SMP / MTs - Kelas 7 (Fase D)</option>
+                        <option value="SMP_8">SMP / MTs - Kelas 8 (Fase D)</option>
+                        <option value="SMP_9">SMP / MTs - Kelas 9 (Fase D)</option>
+                        <option value="SMA_10">SMA / MA / SMK - Kelas 10 (Fase E)</option>
+                        <option value="SMA_11">SMA / MA / SMK - Kelas 11 (Fase F)</option>
+                        <option value="SMA_12">SMA / MA / SMK - Kelas 12 (Fase F)</option>
+                    </select>
+                </div>
+
+                <!-- MATA PELAJARAN -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mata Pelajaran (Umum & Kemenag)</label>
+                    <select id="inputMapel" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-indigo-500">
+                        <optgroup label="Rumpun Mapel Kemenag (Madrasah / PAI)">
+                            <option value="Al-Qur'an Hadis">Al-Qur'an Hadis</option>
+                            <option value="Akidah Akhlak">Akidah Akhlak</option>
+                            <option value="Fikih">Fikih</option>
+                            <option value="Sejarah Kebudayaan Islam (SKI)">Sejarah Kebudayaan Islam (SKI)</option>
+                            <option value="Bahasa Arab">Bahasa Arab</option>
+                            <option value="Ilmu Tafsir">Ilmu Tafsir (MA Keagamaan)</option>
+                            <option value="Ilmu Hadis">Ilmu Hadis (MA Keagamaan)</option>
+                            <option value="Ushul Fikih">Ushul Fikih (MA Keagamaan)</option>
+                            <option value="Ilmu Kalam">Ilmu Kalam (MA Keagamaan)</option>
+                            <option value="Akhlak Tasawuf">Akhlak Tasawuf (MA Keagamaan)</option>
+                        </optgroup>
+                        <optgroup label="Pendidikan Agama (Sekolah Umum)">
+                            <option value="Pendidikan Agama Islam & Budi Pekerti">Pendidikan Agama Islam & Budi Pekerti</option>
+                            <option value="Pendidikan Agama Kristen & Budi Pekerti">Pendidikan Agama Kristen & Budi Pekerti</option>
+                            <option value="Pendidikan Agama Katolik & Budi Pekerti">Pendidikan Agama Katolik & Budi Pekerti</option>
+                            <option value="Pendidikan Agama Hindu & Budi Pekerti">Pendidikan Agama Hindu & Budi Pekerti</option>
+                            <option value="Pendidikan Agama Buddha & Budi Pekerti">Pendidikan Agama Buddha & Budi Pekerti</option>
+                            <option value="Pendidikan Agama Khonghucu & Budi Pekerti">Pendidikan Agama Khonghucu & Budi Pekerti</option>
+                        </optgroup>
+                        <optgroup label="Mata Pelajaran Wajib & Umum">
+                            <option value="Pendidikan Pancasila" selected>Pendidikan Pancasila</option>
+                            <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                            <option value="Matematika">Matematika</option>
+                            <option value="Matematika Tingkat Lanjut">Matematika Tingkat Lanjut</option>
+                            <option value="Bahasa Inggris">Bahasa Inggris</option>
+                            <option value="Bahasa Inggris Tingkat Lanjut">Bahasa Inggris Tingkat Lanjut</option>
+                            <option value="Ilmu Pengetahuan Alam dan Sosial (IPAS)">IPAS (SD/MI)</option>
+                            <option value="Ilmu Pengetahuan Alam (IPA)">Ilmu Pengetahuan Alam (IPA)</option>
+                            <option value="Ilmu Pengetahuan Sosial (IPS)">Ilmu Pengetahuan Sosial (IPS)</option>
+                            <option value="Pendidikan Jasmani, Olahraga, dan Kesehatan (PJOK)">PJOK</option>
+                            <option value="Informatika">Informatika</option>
+                            <option value="Koding dan Kecerdasan Artifisial">Koding dan Kecerdasan Artifisial</option>
+                            <option value="Sejarah">Sejarah</option>
+                            <option value="Sejarah Tingkat Lanjut">Sejarah Tingkat Lanjut</option>
+                        </optgroup>
+                        <optgroup label="Rumpun MIPA & IPS (SMA / MA)">
+                            <option value="Fisika">Fisika</option>
+                            <option value="Kimia">Kimia</option>
+                            <option value="Biologi">Biologi</option>
+                            <option value="Sosiologi">Sosiologi</option>
+                            <option value="Ekonomi">Ekonomi</option>
+                            <option value="Geografi">Geografi</option>
+                            <option value="Antropologi">Antropologi</option>
+                        </optgroup>
+                        <optgroup label="Seni, Prakarya, Bahasa & Muatan Lokal">
+                            <option value="Seni Musik">Seni Musik</option>
+                            <option value="Seni Rupa">Seni Rupa</option>
+                            <option value="Seni Teater">Seni Teater</option>
+                            <option value="Seni Tari">Seni Tari</option>
+                            <option value="Prakarya dan Kewirausahaan (PKWU)">Prakarya dan Kewirausahaan (PKWU)</option>
+                            <option value="Prakarya - Budidaya">Prakarya - Budidaya</option>
+                            <option value="Prakarya - Kerajinan">Prakarya - Kerajinan</option>
+                            <option value="Prakarya - Rekayasa">Prakarya - Rekayasa</option>
+                            <option value="Prakarya - Pengolahan">Prakarya - Pengolahan</option>
+                            <option value="Bahasa Daerah / Muatan Lokal">Bahasa Daerah / Muatan Lokal</option>
+                            <option value="Bahasa Asing Lainnya (Jepang/Jerman/Mandarin/Prancis/Korea)">Bahasa Asing Lainnya</option>
+                            <option value="Projek Penguatan Profil Pelajar Pancasila (P5 / P5RA)">Projek P5 / P5RA</option>
+                            <option value="Bimbingan dan Konseling (BK)">Bimbingan dan Konseling (BK)</option>
+                        </optgroup>
+                        <optgroup label="Kejuruan (SMK / MAK)">
+                            <option value="Dasar-Dasar Program Keahlian">Dasar-Dasar Program Keahlian</option>
+                            <option value="Konsentrasi Keahlian">Konsentrasi Keahlian</option>
+                            <option value="Projek Kreatif dan Kewirausahaan">Projek Kreatif dan Kewirausahaan</option>
+                            <option value="Projek IPAS (SMK/MAK)">Projek IPAS (SMK/MAK)</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <!-- BAB / TOPIK UTAMA -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Bab / Topik Utama</label>
+                    <input type="text" id="inputBab" value="AMANAH" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- SUB-TOPIK / POIN MATERI -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">3 Poin Kunci Materi (Pisahkan Koma)</label>
+                    <input type="text" id="inputPoin" value="Pengertian & Makna, Penerapan di Sekolah & Rumah, Hikmah & Manfaat" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- TEMA VISUAL SLIDE -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tema Warna Visual Media</label>
+                    <select id="inputTema" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-indigo-500">
+                        <option value="indigo" selected>Indigo Akademik (Biru Tua & Emas)</option>
+                        <option value="emerald">Emerald Madrasah (Hijau Zamrud)</option>
+                        <option value="sky">Sky Sains (Biru Langit Cerah)</option>
+                        <option value="rose">Crimson Kreatif (Merah Marun Elegan)</option>
+                    </select>
+                </div>
+
+                <!-- MODEL PEMBELAJARAN -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Sintaks Pembelajaran</label>
+                    <select id="inputModel" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-indigo-500">
+                        <option value="Problem Based Learning (PBL)">Problem Based Learning (PBL)</option>
+                        <option value="Project Based Learning (PjBL)">Project Based Learning (PjBL)</option>
+                        <option value="Discovery Learning">Discovery Learning</option>
+                    </select>
+                </div>
+
+                <!-- IDENTITAS SEKOLAH & GURU -->
+                <div class="border-t pt-3 space-y-2">
+                    <span class="block text-xs font-bold text-indigo-900 uppercase tracking-wide">Identitas Penyaji Media</span>
+                    <div>
+                        <label class="block text-[11px] text-slate-600">Nama Guru</label>
+                        <input type="text" id="inputGuru" value="" placeholder="Masukkan nama guru..." class="w-full bg-slate-50 border border-slate-300 rounded p-1.5 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-600">Satuan Pendidikan</label>
+                        <input type="text" id="inputSekolah" value="" placeholder="Masukkan nama sekolah/madrasah..." class="w-full bg-slate-50 border border-slate-300 rounded p-1.5 text-xs">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2 text-xs">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Media Pembelajaran
+                </button>
+            </form>
+        </aside>
+
+        <!-- PANEL KANAN: PREVIEW MEDIA INTERAKTIF -->
+        <main class="lg:col-span-8 xl:col-span-9 bg-white rounded-xl shadow-sm border border-slate-200 print-area flex flex-col" id="exportMediaContent">
+            
+            <!-- TAB HEADER MEDIA -->
+            <div class="border-b bg-slate-50/80 rounded-t-xl px-4 pt-3 overflow-x-auto no-print">
+                <div class="flex space-x-2 min-w-max border-b-2 border-transparent">
+                    <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn active-tab flex items-center gap-2 px-3.5 py-2 text-xs md:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600">
+                        <i class="fa-solid fa-person-chalkboard"></i> 1. Slide Presentasi
+                    </button>
+                    <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs md:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+                        <i class="fa-solid fa-diagram-project"></i> 2. Infografis & Peta Konsep
+                    </button>
+                    <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs md:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+                        <i class="fa-solid fa-layer-group"></i> 3. Kartu Konsep (Flashcard)
+                    </button>
+                    <button onclick="switchTab('tab4')" id="btn-tab4" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs md:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+                        <i class="fa-solid fa-lightbulb"></i> 4. Media Studi Kasus Visual
+                    </button>
+                    <button onclick="switchTab('tab5')" id="btn-tab5" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs md:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+                        <i class="fa-solid fa-gamepad"></i> 5. Kuis Game Interaktif
+                    </button>
+                </div>
+            </div>
+
+            <!-- CONTAINER MEDIA -->
+            <div class="p-6 md:p-8 space-y-6 text-slate-800 leading-relaxed flex-1">
+                
+                <!-- HEADER IDENTITAS MEDIA -->
+                <div class="doc-main-header text-center pb-4 border-b-2 border-indigo-900">
+                    <h1 class="text-lg md:text-xl font-black text-indigo-950 uppercase tracking-wide">MEDIA PEMBELAJARAN INTERAKTIF KURIKULUM MERDEKA</h1>
+                    <h2 class="text-sm md:text-base font-bold text-indigo-800 uppercase mt-1">
+                        MATA PELAJARAN: <span class="out-mapel">Pendidikan Pancasila</span> | <span class="out-jenjang-text">SMP / MTs - Kelas 7 (Fase D)</span>
+                    </h2>
+                    <p class="text-xs md:text-sm font-medium text-slate-600 mt-1">
+                        Topik Utama: <span class="out-bab font-bold text-indigo-700">AMANAH</span><span id="headerPenyajiWrapper" class="hidden"> | Penyaji: <span class="out-guru"></span><span id="headerSekolahWrapper" class="hidden"> (<span class="out-sekolah"></span>)</span></span>
+                    </p>
+                </div>
+
+                <!-- TAB 1: SLIDE PRESENTASI INTERAKTIF -->
+                <div id="tab1" class="tab-content space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2 no-print">
+                        <div class="bg-indigo-700 text-white px-3 py-1 font-bold text-xs rounded w-fit uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-person-chalkboard"></i> 1. MEDIA SLIDE PRESENTASI INTERAKTIF (PROYEKTOR / LCD)
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="printSingleTab('tab1')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 shadow">
+                                <i class="fa-solid fa-print"></i> Cetak Tab Ini
+                            </button>
+                            <button onclick="toggleFullscreenSlide()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 shadow">
+                                <i class="fa-solid fa-expand"></i> Mode Layar Penuh (Presentasi)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- LAYAR SLIDE UTAMA -->
+                    <div id="slideStage" class="bg-gradient-to-br from-indigo-900 via-indigo-800 to-blue-900 text-white rounded-2xl p-6 md:p-10 shadow-xl min-h-[420px] flex flex-col justify-between relative overflow-hidden">
+                        <!-- Dekorasi Latar -->
+                        <div class="flex justify-between items-center text-xs text-indigo-200 border-b border-white/20 pb-3">
+                            <span class="font-bold uppercase tracking-wider"><i class="fa-solid fa-book-bookmark mr-1.5 text-amber-400"></i> <span class="out-mapel">Pendidikan Pancasila</span></span>
+                            <span id="slideCounter" class="bg-white/15 px-3 py-1 rounded-full font-bold text-white">Slide 1 / 6</span>
+                        </div>
+
+                        <!-- Konten Dinamis Slide -->
+                        <div id="slideBody" class="my-auto py-6">
+                            <!-- Diisi oleh JavaScript -->
+                        </div>
+
+                        <!-- Kontrol Navigasi Slide -->
+                        <div class="flex justify-between items-center pt-3 border-t border-white/20 no-print">
+                            <button onclick="prevSlide()" class="bg-white/15 hover:bg-white/25 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition">
+                                <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                            </button>
+                            <div id="slideDots" class="flex gap-1.5"></div>
+                            <div class="flex gap-2">
+                                <button id="btnExitFullscreen" onclick="toggleFullscreenSlide()" class="hidden bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                                    <i class="fa-solid fa-compress"></i> Keluar Layar Penuh
+                                </button>
+                                <button onclick="nextSlide()" class="bg-amber-400 hover:bg-amber-500 text-indigo-950 px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition shadow">
+                                    Selanjutnya <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RINGKASAN SEMUA SLIDE (UNTUK CETAK / HANDOUT WORD) -->
+                    <div class="pt-4 space-y-3">
+                        <h3 class="font-bold text-indigo-900 text-xs md:text-sm uppercase border-b pb-1">Daftar Materi & Catatan Guru per Slide (Handout Presentasi)</h3>
+                        <div id="slideHandoutList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: INFOGRAFIS & PETA KONSEP VISUAL -->
+                <div id="tab2" class="tab-content hidden space-y-5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <div class="bg-indigo-700 text-white px-3 py-1 font-bold text-xs rounded w-fit uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-diagram-project"></i> 2. MEDIA INFOGRAFIS & PETA KONSEP (MIND MAP)
+                        </div>
+                        <button onclick="printSingleTab('tab2')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 shadow no-print">
+                            <i class="fa-solid fa-print"></i> Cetak Tab Ini
+                        </button>
+                    </div>
+
+                    <div class="border-2 border-indigo-200 rounded-2xl p-6 bg-gradient-to-b from-slate-50 to-indigo-50/40 space-y-6">
+                        <!-- Pusat Peta Konsep -->
+                        <div class="text-center">
+                            <span class="inline-block bg-amber-400 text-indigo-950 text-[10px] font-black px-3 py-0.5 rounded-full uppercase tracking-wider mb-2">Konsep Inti Pembelajaran</span>
+                            <div class="mx-auto max-w-md bg-indigo-900 text-white rounded-2xl p-4 shadow-lg border-4 border-amber-400">
+                                <h3 class="text-lg md:text-xl font-black uppercase tracking-wide out-bab">AMANAH</h3>
+                                <p class="text-xs text-indigo-200 mt-1">Mata Pelajaran: <span class="out-mapel">Pendidikan Pancasila</span></p>
+                            </div>
+                        </div>
+
+                        <!-- Garis Penghubung Visual -->
+                        <div class="text-center text-indigo-400 text-lg font-bold leading-none">
+                            <i class="fa-solid fa-arrows-split-up-and-left rotate-180 text-2xl"></i>
+                        </div>
+
+                        <!-- 3 Cabang Utama Infografis -->
+                        <div id="mindmapBranches" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Diisi dinamis oleh JS -->
+                        </div>
+
+                        <!-- Alur Sintaks Pembelajaran Visual -->
+                        <div class="bg-white rounded-xl p-4 border border-indigo-200 shadow-sm">
+                            <h4 class="font-bold text-indigo-950 text-xs uppercase mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-route text-amber-500"></i> Alur Aktivitas Siswa di Kelas (<span class="out-model">Problem Based Learning (PBL)</span>)
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-center text-xs">
+                                <div class="bg-indigo-50 border border-indigo-200 p-2.5 rounded-lg">
+                                    <span class="font-black text-indigo-700 block text-sm">01</span>
+                                    <span class="font-bold text-slate-800 block mt-0.5">Amati Kasus</span>
+                                    <span class="text-[11px] text-slate-600">Identifikasi masalah nyata</span>
+                                </div>
+                                <div class="bg-indigo-50 border border-indigo-200 p-2.5 rounded-lg">
+                                    <span class="font-black text-indigo-700 block text-sm">02</span>
+                                    <span class="font-bold text-slate-800 block mt-0.5">Bentuk Tim</span>
+                                    <span class="text-[11px] text-slate-600">Diskusi kelompok heterogen</span>
+                                </div>
+                                <div class="bg-indigo-50 border border-indigo-200 p-2.5 rounded-lg">
+                                    <span class="font-black text-indigo-700 block text-sm">03</span>
+                                    <span class="font-bold text-slate-800 block mt-0.5">Eksplorasi</span>
+                                    <span class="text-[11px] text-slate-600">Gali referensi & solusi</span>
+                                </div>
+                                <div class="bg-indigo-50 border border-indigo-200 p-2.5 rounded-lg">
+                                    <span class="font-black text-indigo-700 block text-sm">04</span>
+                                    <span class="font-bold text-slate-800 block mt-0.5">Presentasi</span>
+                                    <span class="text-[11px] text-slate-600">Sajikan karya di depan kelas</span>
+                                </div>
+                                <div class="bg-indigo-50 border border-indigo-200 p-2.5 rounded-lg">
+                                    <span class="font-black text-indigo-700 block text-sm">05</span>
+                                    <span class="font-bold text-slate-800 block mt-0.5">Refleksi</span>
+                                    <span class="text-[11px] text-slate-600">Simpulkan & evaluasi</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: KARTU KONSEP INTERAKTIF (FLASHCARD) -->
+                <div id="tab3" class="tab-content hidden space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <div class="bg-indigo-700 text-white px-3 py-1 font-bold text-xs rounded w-fit uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group"></i> 3. MEDIA KARTU KONSEP INTERAKTIF (FLASHCARD)
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 no-print">
+                            <span class="text-xs text-slate-500 italic"><i class="fa-solid fa-hand-pointer text-indigo-600 mr-1"></i> Klik pada kartu untuk membalik istilah & penjelasannya</span>
+                            <button onclick="printSingleTab('tab3')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 shadow">
+                                <i class="fa-solid fa-print"></i> Cetak Tab Ini
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="flashcardGrid" class="screen-only grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Diisi dinamis oleh JS -->
+                    </div>
+                    <div id="flashcardPrintList" class="print-only hidden space-y-3">
+                        <!-- Versi cetak seluruh kartu depan & belakang -->
+                    </div>
+                </div>
+
+                <!-- TAB 4: MEDIA STUDI KASUS VISUAL & PEMANTIK DISKUSI -->
+                <div id="tab4" class="tab-content hidden space-y-5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <div class="bg-indigo-700 text-white px-3 py-1 font-bold text-xs rounded w-fit uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-lightbulb"></i> 4. MEDIA STIMULUS STUDI KASUS VISUAL & PEMANTIK DISKUSI
+                        </div>
+                        <button onclick="printSingleTab('tab4')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 shadow no-print">
+                            <i class="fa-solid fa-print"></i> Cetak Tab Ini
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+                        <!-- Ilustrasi Visual Kasus -->
+                        <div class="md:col-span-5 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-6 flex flex-col justify-between shadow-md">
+                            <div>
+                                <span class="bg-black/20 text-white text-[10px] font-bold px-2.5 py-1 rounded uppercase">Stimulus Visual Kelas</span>
+                                <div class="my-6 text-center">
+                                    <div class="w-20 h-20 mx-auto bg-white/20 rounded-full flex items-center justify-center text-4xl mb-3">
+                                        <i class="fa-solid fa-scale-balanced"></i>
+                                    </div>
+                                    <h3 class="font-black text-lg uppercase">DILEMA INTEGRITAS & <span class="out-bab">AMANAH</span></h3>
+                                    <p class="text-xs text-amber-100 mt-1">Kasus Pengelolaan Kepercayaan di Lingkungan Sekolah</p>
+                                </div>
+                            </div>
+                            <div class="bg-black/15 rounded-xl p-3 text-xs space-y-1">
+                                <p class="font-bold"><i class="fa-solid fa-bullseye mr-1"></i> Fokus Pengamatan Siswa:</p>
+                                <p class="text-amber-50">1. Kejujuran niat vs prosedur aturan</p>
+                                <p class="text-amber-50">2. Dampak hilangnya kepercayaan sosial</p>
+                                <p class="text-amber-50">3. Solusi komunikatif yang bertanggung jawab</p>
+                            </div>
+                        </div>
+
+                        <!-- Narasi Kasus & Pertanyaan Pemantik -->
+                        <div class="md:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                            <div class="space-y-2">
+                                <h4 class="font-bold text-indigo-950 text-sm uppercase flex items-center gap-2">
+                                    <i class="fa-solid fa-newspaper text-indigo-600"></i> Narasi Studi Kasus (Tampilkan di Layar Kelas)
+                                </h4>
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed shadow-sm">
+                                    "Budi dipercaya teman-teman sekelasnya menjadi bendahara kas kelas. Suatu hari, Budi harus segera membayar buku latihan yang diwajibkan hari itu juga, sementara uang sakunya tertinggal di rumah. Budi mengambil uang kas kelas tanpa izin wali kelas maupun pengurus kelas lainnya, dengan niat akan mengembalikannya keesokan paginya. Namun keesokan harinya Budi sakit dan tidak masuk sekolah, sehingga uang kas tersebut belum kembali saat dibutuhkan kelas."
+                                </div>
+                            </div>
+
+                            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2">
+                                <h5 class="font-bold text-indigo-900 text-xs uppercase"><i class="fa-solid fa-comments mr-1"></i> Pertanyaan Pemantik Diskusi Kelas:</h5>
+                                <ol class="list-decimal list-inside text-xs text-indigo-950 space-y-1.5 font-medium">
+                                    <li>Apakah niat baik Budi untuk mengganti uang tersebut membenarkan tindakannya memakai uang kas tanpa izin?</li>
+                                    <li>Bagaimana hubungan peristiwa ini dengan nilai <span class="out-bab font-bold">AMANAH</span> pada pelajaran <span class="out-mapel font-bold">Pendidikan Pancasila</span>?</li>
+                                    <li>Jika kamu berada di posisi Budi, langkah apa yang seharusnya kamu ambil sejak awal?</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 5: KUIS GAME INTERAKTIF KELAS -->
+                <div id="tab5" class="tab-content hidden space-y-5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <div class="bg-indigo-700 text-white px-3 py-1 font-bold text-xs rounded w-fit uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-gamepad"></i> 5. MEDIA KUIS GAME INTERAKTIF (ICE BREAKING & EVALUASI)
+                        </div>
+                        <div class="flex flex-wrap gap-2 no-print">
+                            <button onclick="printSingleTab('tab5')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 shadow">
+                                <i class="fa-solid fa-print"></i> Cetak Tab Ini (Lembar Soal)
+                            </button>
+                            <button onclick="resetQuizGame()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs px-3 py-1.5 rounded-lg font-bold">
+                                <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Kuis
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="quizGameBox" class="screen-only bg-slate-50 border-2 border-indigo-200 rounded-2xl p-6 space-y-4">
+                        <!-- Diisi dinamis oleh JS -->
+                    </div>
+                    <div id="quizPrintList" class="print-only hidden space-y-4">
+                        <!-- Versi cetak seluruh 10 soal kuis -->
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT ENGINE MEDIA PEMBELAJARAN -->
+    <script>
+        let currentSlide = 0;
+        let slidesData = [];
+        let quizIndex = 0;
+        let quizScore = 0;
+        let quizQuestions = [];
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'text-indigo-600');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('border-transparent', 'text-slate-500');
+            activeBtn.classList.add('border-indigo-600', 'text-indigo-600');
+        }
+
+        function resetForm() {
+            document.getElementById('formPengaturanMedia').reset();
+            updateMediaContent();
+        }
+
+        function generateMedia(event) {
+            if (event) event.preventDefault();
+            updateMediaContent();
+            alert('Media Pembelajaran Interaktif Berhasil Di-Generate!');
+        }
+
+        function applyVisualTheme(tema) {
+            const stage = document.getElementById('slideStage');
+            stage.className = "text-white rounded-2xl p-6 md:p-10 shadow-xl min-h-[420px] flex flex-col justify-between relative overflow-hidden bg-gradient-to-br ";
+            if (tema === 'emerald') {
+                stage.className += "from-emerald-900 via-emerald-800 to-teal-900";
+            } else if (tema === 'sky') {
+                stage.className += "from-sky-900 via-blue-800 to-cyan-900";
+            } else if (tema === 'rose') {
+                stage.className += "from-rose-950 via-rose-900 to-red-900";
+            } else {
+                stage.className += "from-indigo-900 via-indigo-800 to-blue-900";
+            }
+        }
+
+        function updateMediaContent() {
+            const jenjangText = document.getElementById('inputJenjang').options[document.getElementById('inputJenjang').selectedIndex].text;
+            const mapel = document.getElementById('inputMapel').value;
+            const bab = document.getElementById('inputBab').value || 'Materi Utama';
+            const poinRaw = document.getElementById('inputPoin').value || 'Pengertian Dasar, Penerapan Nyata, Hikmah & Evaluasi';
+            const poinList = poinRaw.split(',').map(p => p.trim()).filter(p => p.length > 0);
+            const tema = document.getElementById('inputTema').value;
+            const model = document.getElementById('inputModel').value;
+            const guru = document.getElementById('inputGuru').value.trim();
+            const sekolah = document.getElementById('inputSekolah').value.trim();
+
+            document.querySelectorAll('.out-jenjang-text').forEach(el => el.textContent = jenjangText);
+            document.querySelectorAll('.out-mapel').forEach(el => el.textContent = mapel);
+            document.querySelectorAll('.out-bab').forEach(el => el.textContent = bab);
+            document.querySelectorAll('.out-model').forEach(el => el.textContent = model);
+            document.querySelectorAll('.out-guru').forEach(el => el.textContent = guru || '....................................');
+            document.querySelectorAll('.out-sekolah').forEach(el => el.textContent = sekolah || '....................................');
+
+            const penyajiWrap = document.getElementById('headerPenyajiWrapper');
+            const sekolahWrap = document.getElementById('headerSekolahWrapper');
+            if (guru || sekolah) {
+                penyajiWrap.classList.remove('hidden');
+                if (sekolah) {
+                    sekolahWrap.classList.remove('hidden');
+                } else {
+                    sekolahWrap.classList.add('hidden');
+                }
+            } else {
+                penyajiWrap.classList.add('hidden');
+            }
+
+            applyVisualTheme(tema);
+
+            const p1 = poinList[0] || `Konsep Dasar ${bab}`;
+            const p2 = poinList[1] || `Implementasi ${bab}`;
+            const p3 = poinList[2] || `Manfaat & Hikmah ${bab}`;
+
+            // 1. DATA SLIDE PRESENTASI (6 SLIDE)
+            slidesData = [
+                {
+                    badge: "SLIDE 1 • PEMBUKA & JUDUL MATERI",
+                    title: bab.toUpperCase(),
+                    subtitle: `Mata Pelajaran ${mapel} • ${jenjangText}`,
+                    content: `<div class="mt-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 text-sm text-indigo-100">
+                                ${(guru || sekolah) ? `<p><strong>Disusun oleh:</strong> ${guru || '-'}${sekolah ? ` (${sekolah})` : ''}</p>` : ''}
+                                <p class="${(guru || sekolah) ? 'mt-1' : ''}"><strong>Model Pembelajaran:</strong> ${model}</p>
+                              </div>`,
+                    note: "Guru membuka kelas, menyapa siswa, dan menampilkan judul materi utama di layar."
+                },
+                {
+                    badge: "SLIDE 2 • TUJUAN PEMBELAJARAN",
+                    title: "Apa yang Akan Kita Pelajari Hari Ini?",
+                    subtitle: `Target Capaian Topik ${bab}`,
+                    content: `<ul class="space-y-2.5 text-sm md:text-base text-white mt-2">
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-amber-400 mt-1"></i> <span>Memahami konsep dan makna mendalam tentang <strong>${bab}</strong>.</span></li>
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-amber-400 mt-1"></i> <span>Menganalisis penerapan nyata <strong>${bab}</strong> di sekolah dan masyarakat.</span></li>
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-amber-400 mt-1"></i> <span>Memecahkan studi kasus secara kolaboratif dan kritis dalam kelompok.</span></li>
+                              </ul>`,
+                    note: "Guru membacakan tujuan pembelajaran agar siswa memahami arah kegiatan."
+                },
+                {
+                    badge: "SLIDE 3 • PERTANYAAN PEMANTIK",
+                    title: "Mari Berpikir Kritis!",
+                    subtitle: "Diskusi Singkat Sebelum Masuk Materi",
+                    content: `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 text-sm">
+                                <div class="bg-white/10 p-4 rounded-xl border border-white/20">
+                                    <span class="text-amber-400 font-black text-lg block mb-1">Pertanyaan 1</span>
+                                    Mengapa pemahaman tentang <strong>${bab}</strong> sangat penting dalam kehidupan kita sehari-hari?
+                                </div>
+                                <div class="bg-white/10 p-4 rounded-xl border border-white/20">
+                                    <span class="text-amber-400 font-black text-lg block mb-1">Pertanyaan 2</span>
+                                    Apa yang akan terjadi apabila nilai-nilai <strong>${bab}</strong> diabaikan di lingkungan sekolah?
+                                </div>
+                              </div>`,
+                    note: "Guru meminta 2-3 siswa menyampaikan pendapat awalnya secara lisan."
+                },
+                {
+                    badge: "SLIDE 4 • EKSPLORASI KONSEP INTI",
+                    title: `Pilar Utama Materi: ${bab}`,
+                    subtitle: `Ringkasan Konsep ${mapel}`,
+                    content: `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3 text-xs md:text-sm">
+                                <div class="bg-white text-slate-800 p-4 rounded-xl shadow">
+                                    <span class="bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded text-[11px]">Pilar 1</span>
+                                    <h4 class="font-bold text-indigo-950 mt-2 text-sm">${p1}</h4>
+                                    <p class="text-slate-600 mt-1">Landasan teori dan definisi mendasar yang wajib dipahami peserta didik.</p>
+                                </div>
+                                <div class="bg-white text-slate-800 p-4 rounded-xl shadow">
+                                    <span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">Pilar 2</span>
+                                    <h4 class="font-bold text-indigo-950 mt-2 text-sm">${p2}</h4>
+                                    <p class="text-slate-600 mt-1">Wujud sikap dan tindakan nyata dalam keseharian siswa di sekolah maupun rumah.</p>
+                                </div>
+                                <div class="bg-white text-slate-800 p-4 rounded-xl shadow">
+                                    <span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">Pilar 3</span>
+                                    <h4 class="font-bold text-indigo-950 mt-2 text-sm">${p3}</h4>
+                                    <p class="text-slate-600 mt-1">Dampak positif bagi pembentukan karakter unggul dan keharmonisan sosial.</p>
+                                </div>
+                              </div>`,
+                    note: "Guru menjelaskan 3 pilar utama materi secara interaktif menggunakan papan/layar."
+                },
+                {
+                    badge: "SLIDE 5 • TANTANGAN DISKUSI KELOMPOK",
+                    title: "Waktunya Kolaborasi Kelompok!",
+                    subtitle: `Aktivitas LKPD (${model})`,
+                    content: `<div class="bg-amber-400/20 border border-amber-300/40 rounded-xl p-4 mt-2 text-sm space-y-2">
+                                <p class="font-bold text-amber-300"><i class="fa-solid fa-users mr-1.5"></i> Instruksi Kelompok (4–5 Siswa):</p>
+                                <p>1. Analisislah studi kasus pelanggaran <strong>${bab}</strong> pada lembar LKPD Kelompok.</p>
+                                <p>2. Identifikasi akar masalah, dampak sosial, dan rumuskan solusi terbaiknya.</p>
+                                <p>3. Siapkan juru bicara kelompok untuk presentasi selama 3 menit.</p>
+                              </div>`,
+                    note: "Guru membagikan LKPD dan memantau diskusi setiap kelompok."
+                },
+                {
+                    badge: "SLIDE 6 • KESIMPULAN & REFLEKSI",
+                    title: "Refleksi & Komitmen Diri",
+                    subtitle: `Penutup Pembelajaran Topik ${bab}`,
+                    content: `<div class="bg-white/10 border border-white/20 rounded-xl p-4 mt-2 text-sm space-y-2">
+                                <p><i class="fa-solid fa-star text-amber-400 mr-1.5"></i> <strong>Intisari:</strong> Mengamalkan <strong>${bab}</strong> membangun integritas, kepercayaan, dan karakter Profil Pelajar Pancasila.</p>
+                                <p><i class="fa-solid fa-pen-to-square text-amber-400 mr-1.5"></i> <strong>Aksi Nyata:</strong> Mulailah dari hal kecil hari ini dengan penuh tanggung jawab dan kejujuran.</p>
+                              </div>`,
+                    note: "Guru bersama siswa menyimpulkan pembelajaran dan menutup dengan doa."
+                }
+            ];
+
+            currentSlide = 0;
+            renderSlide();
+            renderSlideHandout();
+
+            // 2. RENDER INFOGRAFIS MIND MAP
+            const branchesEl = document.getElementById('mindmapBranches');
+            branchesEl.innerHTML = `
+                <div class="bg-white rounded-xl p-4 border-t-4 border-indigo-600 shadow-sm space-y-2">
+                    <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Cabang 1</span>
+                    <h4 class="font-bold text-indigo-950 text-sm">${p1}</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">Memahami definisi, ruang lingkup, serta kedudukan <strong>${bab}</strong> dalam kurikulum mata pelajaran <strong>${mapel}</strong>.</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 border-t-4 border-emerald-600 shadow-sm space-y-2">
+                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Cabang 2</span>
+                    <h4 class="font-bold text-indigo-950 text-sm">${p2}</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">Membiasakan sikap disiplin, jujur, dan bertanggung jawab saat menjalankan tugas di rumah maupun di kelas.</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 border-t-4 border-amber-500 shadow-sm space-y-2">
+                    <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Cabang 3</span>
+                    <h4 class="font-bold text-indigo-950 text-sm">${p3}</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">Meningkatkan rasa saling percaya, ketenangan batin, serta kualitas interaksi sosial yang harmonis.</p>
+                </div>
+            `;
+
+            // 3. RENDER FLASHCARD (6 KARTU)
+            const cards = [
+                { front: `Definisi ${bab}`, back: `Komitmen moral dan tanggung jawab untuk menjaga kepercayaan serta melaksanakan tugas dengan jujur dalam konteks ${mapel}.` },
+                { front: `Contoh ${bab} di Sekolah`, back: `Mengerjakan tugas tepat waktu, menjaga fasilitas kelas, dan menjalankan tugas pengurus kelas dengan jujur.` },
+                { front: `Contoh ${bab} di Rumah`, back: `Menjalankan nasihat orang tua, menjaga barang titipan keluarga, dan belajar secara mandiri.` },
+                { front: `Dampak Mengabaikan ${bab}`, back: `Hilangnya kepercayaan orang lain, rusaknya hubungan sosial, dan munculnya perselisihan.` },
+                { front: `Hikmah Menjaga ${bab}`, back: `Dipercaya memegang tanggung jawab besar, dihargai lingkungan, dan memiliki integritas diri yang kuat.` },
+                { front: `Kaitan Profil Pelajar Pancasila`, back: `Mencerminkan dimensi Beriman & Berakhlak Mulia, Mandiri, serta Bernalar Kritis.` }
+            ];
+
+            const flashGrid = document.getElementById('flashcardGrid');
+            flashGrid.innerHTML = cards.map((c, idx) => `
+                <div onclick="this.classList.toggle('flipped')" class="perspective h-44 cursor-pointer select-none">
+                    <div class="flip-inner">
+                        <div class="flip-front absolute inset-0 bg-gradient-to-br from-indigo-800 to-indigo-950 text-white rounded-xl p-5 flex flex-col justify-between shadow-md border border-indigo-700">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Kartu #${idx + 1} • Klik Balik</span>
+                            <h4 class="font-black text-base text-center my-auto">${c.front}</h4>
+                            <span class="text-[11px] text-indigo-300 text-center"><i class="fa-solid fa-rotate mr-1"></i> Lihat Penjelasan</span>
+                        </div>
+                        <div class="flip-back absolute inset-0 bg-amber-50 text-slate-800 rounded-xl p-5 flex flex-col justify-between shadow-md border-2 border-amber-400">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-800">Penjelasan Konsep</span>
+                            <p class="text-xs leading-relaxed text-center my-auto font-medium">${c.back}</p>
+                            <span class="text-[11px] text-slate-500 text-center"><i class="fa-solid fa-rotate mr-1"></i> Klik Kembali</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            const flashPrint = document.getElementById('flashcardPrintList');
+            if (flashPrint) {
+                flashPrint.innerHTML = `
+                    <table style="width:100%; border-collapse:collapse; font-size:10.5pt;">
+                        <thead>
+                            <tr style="background:#1e1b4b; color:#ffffff;">
+                                <th style="border:1px solid #cbd5e1; padding:8px; width:8%;">No</th>
+                                <th style="border:1px solid #cbd5e1; padding:8px; width:32%;">Istilah / Konsep Utama (Sisi Depan)</th>
+                                <th style="border:1px solid #cbd5e1; padding:8px; width:60%;">Penjelasan Konsep (Sisi Belakang)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${cards.map((c, idx) => `
+                                <tr>
+                                    <td style="border:1px solid #cbd5e1; padding:8px; text-align:center; font-weight:bold;">${idx + 1}</td>
+                                    <td style="border:1px solid #cbd5e1; padding:8px; font-weight:bold; color:#1e1b4b;">${c.front}</td>
+                                    <td style="border:1px solid #cbd5e1; padding:8px;">${c.back}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+
+            // 4. DATA KUIS INTERAKTIF (10 SOAL DINAMIS)
+            quizQuestions = [
+                {
+                    q: `Apa makna utama dari penerapan konsep ${bab} dalam mata pelajaran ${mapel}?`,
+                    options: [
+                        "Menjaga kepercayaan dan melaksanakan tanggung jawab secara konsisten",
+                        "Menunggu perintah orang lain sebelum melakukan kebaikan",
+                        "Menghindari tugas kelompok agar tidak berisiko salah",
+                        "Mengutamakan kepentingan pribadi di atas aturan bersama"
+                    ],
+                    ans: 0
+                },
+                {
+                    q: `Manakah tindakan peserta didik berikut yang paling mencerminkan sikap ${bab} di lingkungan sekolah?`,
+                    options: [
+                        "Menggunakan uang kas kelas untuk keperluan pribadi tanpa izin",
+                        "Menyampaikan pesan guru kepada wali kelas secara tepat dan jujur",
+                        "Menyalin pekerjaan teman saat evaluasi berlangsung",
+                        "Menunda tugas piket kelas hingga jam pulang sekolah"
+                    ],
+                    ans: 1
+                },
+                {
+                    q: `Apa dampak positif utama ketika seseorang konsisten menerapkan ${bab} dalam kehidupan sehari-hari?`,
+                    options: [
+                        "Dijauhi oleh teman-teman di kelas",
+                        "Hanya memperoleh pujian sesaat",
+                        "Meningkatnya kepercayaan dan penghargaan dari lingkungan sekitar",
+                        "Bebas dari seluruh kewajiban belajar"
+                    ],
+                    ans: 2
+                },
+                {
+                    q: `Dalam pembelajaran ${mapel}, aspek "${p1}" pada topik ${bab} bertujuan agar peserta didik mampu...`,
+                    options: [
+                        "Menghafal definisi tanpa memahami konteks penerapannya",
+                        "Memahami landasan konsep serta makna mendasar secara utuh",
+                        "Mengabaikan pendapat orang lain saat berdiskusi",
+                        "Menyelesaikan tugas secara tergesa-gesa"
+                    ],
+                    ans: 1
+                },
+                {
+                    q: `Bagaimana wujud penerapan "${p2}" terkait topik ${bab} di lingkungan keluarga atau rumah?`,
+                    options: [
+                        "Menjalankan tugas rumah dan menjaga amanat orang tua dengan penuh tanggung jawab",
+                        "Hanya belajar ketika diawasi secara langsung",
+                        "Menyalahkan anggota keluarga lain jika terjadi kesalahan",
+                        "Mengabaikan kesepakatan bersama di rumah"
+                    ],
+                    ans: 0
+                },
+                {
+                    q: `Apabila di kelas terjadi permasalahan terkait pelanggaran prinsip ${bab}, langkah penyelesaian yang paling tepat sesuai pendekatan ${model} adalah...`,
+                    options: [
+                        "Membiarkan masalah berlarut-larut tanpa evaluasi",
+                        "Langsung menghakimi teman tanpa mencari fakta",
+                        "Mengidentifikasi akar masalah, berdiskusi kritis, dan merumuskan solusi bersama",
+                        "Menyerahkan seluruh masalah tanpa ikut berpikir"
+                    ],
+                    ans: 2
+                },
+                {
+                    q: `Berikut ini yang BUKAN merupakan manfaat dari "${p3}" pada materi ${bab} adalah...`,
+                    options: [
+                        "Terciptanya suasana belajar yang harmonis dan saling percaya",
+                        "Tumbuhnya karakter mandiri dan berintegritas",
+                        "Meningkatnya rasa tanggung jawab sosial",
+                        "Munculnya sikap acuh tak acuh terhadap aturan sekolah"
+                    ],
+                    ans: 3
+                },
+                {
+                    q: `Keterkaitan antara pengamalan ${bab} dengan dimensi Profil Pelajar Pancasila tampak pada sikap...`,
+                    options: [
+                        "Berakhlak mulia, mandiri, dan bernalar kritis dalam mengambil keputusan",
+                        "Bergantung sepenuhnya pada hasil kerja kelompok",
+                        "Menolak bekerja sama dengan teman yang berbeda pendapat",
+                        "Mengutamakan hasil akhir meskipun melanggar aturan"
+                    ],
+                    ans: 0
+                },
+                {
+                    q: `Ketika seorang ketua kelompok diberi kepercayaan memimpin diskusi topik ${bab}, sikap yang seharusnya ditunjukkan adalah...`,
+                    options: [
+                        "Mengerjakan seluruh tugas sendirian tanpa melibatkan anggota",
+                        "Membagi tugas secara adil dan memastikan kelompok bekerja sama dengan baik",
+                        "Membiarkan anggota kelompok bermain saat diskusi",
+                        "Menyalahkan anggota jika hasil presentasi kurang maksimal"
+                    ],
+                    ans: 1
+                },
+                {
+                    q: `Langkah awal terbaik untuk membiasakan diri menerapkan nilai-nilai ${bab} setelah mempelajari ${mapel} hari ini adalah...`,
+                    options: [
+                        "Menunggu momen besar untuk berbuat baik",
+                        "Cukup mencatat materi di buku tanpa mempraktikkannya",
+                        "Memulai dari komitmen kecil secara jujur dan konsisten setiap hari",
+                        "Menerapkannya hanya saat sedang dinilai oleh guru"
+                    ],
+                    ans: 2
+                }
+            ];
+            quizIndex = 0;
+            quizScore = 0;
+            renderQuizQuestion();
+            renderQuizPrintSheet();
+        }
+
+        function renderQuizPrintSheet() {
+            const printBox = document.getElementById('quizPrintList');
+            if (!printBox) return;
+            printBox.innerHTML = `
+                <div style="border:1px solid #cbd5e1; padding:10px; border-radius:8px; margin-bottom:12px; font-size:10.5pt;">
+                    <strong>Nama Siswa:</strong> ..................................................... &nbsp;&nbsp;&nbsp;
+                    <strong>Kelas:</strong> ..................... &nbsp;&nbsp;&nbsp;
+                    <strong>Nilai:</strong> ...........
+                </div>
+                <div style="space-y:12px; font-size:10.5pt;">
+                    ${quizQuestions.map((item, idx) => `
+                        <div style="margin-bottom:12px; page-break-inside:avoid;">
+                            <p style="font-weight:bold; margin-bottom:4px;">${idx + 1}. ${item.q}</p>
+                            <div style="padding-left:18px;">
+                                ${item.options.map((opt, oIdx) => `
+                                    <p style="margin:2px 0;">${String.fromCharCode(65 + oIdx)}. ${opt}</p>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function printSingleTab(tabId) {
+            switchTab(tabId);
+            setTimeout(() => {
+                window.print();
+            }, 100);
+        }
+
+        function renderSlide() {
+            const s = slidesData[currentSlide];
+            document.getElementById('slideCounter').textContent = `Slide ${currentSlide + 1} / ${slidesData.length}`;
+            document.getElementById('slideBody').innerHTML = `
+                <span class="inline-block bg-amber-400 text-indigo-950 text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider mb-3">${s.badge}</span>
+                <h2 class="text-2xl md:text-3xl font-black tracking-tight text-white">${s.title}</h2>
+                <p class="text-sm md:text-base text-indigo-200 font-medium mt-1">${s.subtitle}</p>
+                <div class="mt-4">${s.content}</div>
+            `;
+
+            const dotsEl = document.getElementById('slideDots');
+            dotsEl.innerHTML = slidesData.map((_, i) => `
+                <button onclick="goToSlide(${i})" class="w-2.5 h-2.5 rounded-full transition ${i === currentSlide ? 'bg-amber-400 scale-125' : 'bg-white/30'}"></button>
+            `).join('');
+        }
+
+        function renderSlideHandout() {
+            const listEl = document.getElementById('slideHandoutList');
+            listEl.innerHTML = slidesData.map((s, idx) => `
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1">
+                    <span class="font-bold text-indigo-900 block">Slide ${idx + 1}: ${s.title}</span>
+                    <p class="text-slate-600 text-[11px]">${s.subtitle}</p>
+                    <p class="text-emerald-700 text-[11px] font-medium"><i class="fa-solid fa-chalkboard-user mr-1"></i> Panduan Guru: ${s.note}</p>
+                </div>
+            `).join('');
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slidesData.length;
+            renderSlide();
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + slidesData.length) % slidesData.length;
+            renderSlide();
+        }
+
+        function goToSlide(idx) {
+            currentSlide = idx;
+            renderSlide();
+        }
+
+        function toggleFullscreenSlide() {
+            const stage = document.getElementById('slideStage');
+            const exitBtn = document.getElementById('btnExitFullscreen');
+            stage.classList.toggle('fullscreen-slide');
+            exitBtn.classList.toggle('hidden');
+        }
+
+        let quizAnswered = false;
+
+        function renderQuizQuestion() {
+            const box = document.getElementById('quizGameBox');
+            if (quizIndex >= quizQuestions.length) {
+                const nilai = Math.round((quizScore / quizQuestions.length) * 100);
+                box.innerHTML = `
+                    <div class="text-center py-6 space-y-3">
+                        <div class="w-16 h-16 mx-auto bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-3xl">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h3 class="text-xl font-black text-indigo-950">Kuis Interaktif Selesai!</h3>
+                        <p class="text-sm text-slate-600">Jawaban Benar: <strong>${quizScore}</strong> dari <strong>${quizQuestions.length}</strong> Soal</p>
+                        <div class="text-3xl font-black text-indigo-700">Skor Akhir: ${nilai}</div>
+                        <button onclick="resetQuizGame()" class="mt-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg text-xs font-bold shadow">
+                            Mainkan Kuis Lagi
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            quizAnswered = false;
+            const qObj = quizQuestions[quizIndex];
+            box.innerHTML = `
+                <div class="flex justify-between items-center text-xs font-bold text-indigo-800 border-b border-indigo-200 pb-2">
+                    <span>Pertanyaan ${quizIndex + 1} dari ${quizQuestions.length}</span>
+                    <span>Skor Sementara: ${quizScore}</span>
+                </div>
+                <p class="font-bold text-slate-900 text-sm md:text-base">${qObj.q}</p>
+                <div id="quizOptionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    ${qObj.options.map((opt, idx) => `
+                        <button id="quiz-opt-${idx}" onclick="answerQuiz(${idx})" class="text-left p-3 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50 hover:border-indigo-500 text-xs md:text-sm font-medium transition flex items-start justify-between gap-2">
+                            <span><span class="font-bold text-indigo-700 mr-1.5">${String.fromCharCode(65 + idx)}.</span> ${opt}</span>
+                            <span id="quiz-icon-${idx}" class="shrink-0"></span>
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="quizFeedbackArea" class="hidden pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-indigo-200">
+                    <span id="quizFeedbackText" class="text-xs md:text-sm font-bold"></span>
+                    <button onclick="nextQuizQuestion()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow flex items-center gap-1.5">
+                        ${quizIndex + 1 < quizQuestions.length ? 'Soal Berikutnya' : 'Lihat Hasil Skor'} <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function answerQuiz(selectedIdx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const qObj = quizQuestions[quizIndex];
+            const isCorrect = selectedIdx === qObj.ans;
+            if (isCorrect) {
+                quizScore++;
+            }
+
+            // Kunci semua tombol pilihan dan beri warna hijau/merah
+            qObj.options.forEach((_, idx) => {
+                const btn = document.getElementById(`quiz-opt-${idx}`);
+                const icon = document.getElementById(`quiz-icon-${idx}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-indigo-50', 'hover:border-indigo-500', 'bg-white', 'border-slate-300');
+
+                if (idx === qObj.ans) {
+                    // Jawaban Benar -> Hijau
+                    btn.classList.add('bg-emerald-600', 'border-emerald-700', 'text-white', 'font-bold', 'shadow');
+                    btn.querySelector('span span').classList.remove('text-indigo-700');
+                    btn.querySelector('span span').classList.add('text-white');
+                    icon.innerHTML = '<i class="fa-solid fa-circle-check text-white text-base"></i>';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    // Jawaban Salah yang dipilih -> Merah
+                    btn.classList.add('bg-rose-600', 'border-rose-700', 'text-white', 'font-bold', 'shadow');
+                    btn.querySelector('span span').classList.remove('text-indigo-700');
+                    btn.querySelector('span span').classList.add('text-white');
+                    icon.innerHTML = '<i class="fa-solid fa-circle-xmark text-white text-base"></i>';
+                } else {
+                    btn.classList.add('bg-slate-100', 'border-slate-200', 'text-slate-400');
+                }
+            });
+
+            const fbArea = document.getElementById('quizFeedbackArea');
+            const fbText = document.getElementById('quizFeedbackText');
+            fbArea.classList.remove('hidden');
+            if (isCorrect) {
+                fbText.className = 'text-xs md:text-sm font-bold text-emerald-700';
+                fbText.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> Tepat! Jawaban kamu benar.';
+            } else {
+                fbText.className = 'text-xs md:text-sm font-bold text-rose-700';
+                fbText.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Kurang tepat! Jawaban yang benar adalah <strong>${String.fromCharCode(65 + qObj.ans)}</strong>.`;
+            }
+        }
+
+        function nextQuizQuestion() {
+            quizIndex++;
+            renderQuizQuestion();
+        }
+
+        function resetQuizGame() {
+            quizIndex = 0;
+            quizScore = 0;
+            renderQuizQuestion();
+            renderQuizPrintSheet();
+        }
+
+        function renderQuizPrintSheet() {
+            const printBox = document.getElementById('quizPrintList');
+            if (!printBox) return;
+            printBox.innerHTML = `
+                <div style="border:1px solid #cbd5e1; padding:10px; border-radius:8px; margin-bottom:12px; font-size:10.5pt;">
+                    <strong>Nama Siswa:</strong> ..................................................... &nbsp;&nbsp;&nbsp;
+                    <strong>Kelas:</strong> ..................... &nbsp;&nbsp;&nbsp;
+                    <strong>Nilai:</strong> ...........
+                </div>
+                <div style="space-y:12px; font-size:10.5pt;">
+                    ${quizQuestions.map((item, idx) => `
+                        <div style="margin-bottom:12px; page-break-inside:avoid;">
+                            <p style="font-weight:bold; margin-bottom:4px;">${idx + 1}. ${item.q}</p>
+                            <div style="padding-left:18px;">
+                                ${item.options.map((opt, oIdx) => `
+                                    <p style="margin:2px 0;">${String.fromCharCode(65 + oIdx)}. ${opt}</p>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function printSingleTab(tabId) {
+            switchTab(tabId);
+            setTimeout(() => {
+                window.print();
+            }, 100);
+        }
+
+        // DOWNLOAD MEDIA SEBAGAI FILE HTML OFFLINE SIAP TAYANG DI KELAS
+        function downloadMediaHTML() {
+            const bab = document.getElementById('inputBab').value || 'Media_Ajar';
+            const fullHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Media_Interaktif_${bab.replace(/\s+/g, '_')}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // DOWNLOAD SLIDE PRESENTASI KE POWERPOINT (.PPTX)
+        function downloadPPTMedia() {
+            if (typeof PptxGenJS === 'undefined') {
+                alert('Library PowerPoint sedang dimuat. Pastikan koneksi internet aktif lalu coba klik kembali.');
+                return;
+            }
+
+            const pptx = new PptxGenJS();
+            pptx.layout = 'LAYOUT_16x9';
+
+            const jenjangText = document.getElementById('inputJenjang').options[document.getElementById('inputJenjang').selectedIndex].text;
+            const mapel = document.getElementById('inputMapel').value;
+            const bab = document.getElementById('inputBab').value || 'Materi Utama';
+            const poinRaw = document.getElementById('inputPoin').value || 'Pengertian Dasar, Penerapan Nyata, Hikmah & Evaluasi';
+            const poinList = poinRaw.split(',').map(p => p.trim()).filter(p => p.length > 0);
+            const tema = document.getElementById('inputTema').value;
+            const model = document.getElementById('inputModel').value;
+            const guru = document.getElementById('inputGuru').value.trim();
+            const sekolah = document.getElementById('inputSekolah').value.trim();
+
+            const p1 = poinList[0] || `Konsep Dasar ${bab}`;
+            const p2 = poinList[1] || `Implementasi ${bab}`;
+            const p3 = poinList[2] || `Manfaat & Hikmah ${bab}`;
+
+            // Skema warna sesuai tema yang dipilih
+            let primaryColor = '1E1B4B'; // indigo-950
+            let secondaryColor = '312E81'; // indigo-900
+            let accentColor = 'FBBF24'; // amber-400
+            if (tema === 'emerald') {
+                primaryColor = '064E3B';
+                secondaryColor = '065F46';
+                accentColor = 'FCD34D';
+            } else if (tema === 'sky') {
+                primaryColor = '0C4A6E';
+                secondaryColor = '075985';
+                accentColor = 'FBBF24';
+            } else if (tema === 'rose') {
+                primaryColor = '4C0519';
+                secondaryColor = '881337';
+                accentColor = 'FBBF24';
+            }
+
+            // SLIDE 1: JUDUL
+            let s1 = pptx.addSlide();
+            s1.background = { color: primaryColor };
+            s1.addShape(pptx.ShapeType.rect, { x: 0.6, y: 0.7, w: 3.6, h: 0.4, fill: { color: accentColor } });
+            s1.addText('MEDIA PEMBELAJARAN KURIKULUM MERDEKA', { x: 0.65, y: 0.72, w: 3.5, h: 0.36, fontSize: 10, bold: true, color: '1E1B4B', align: 'center' });
+            s1.addText(bab.toUpperCase(), { x: 0.6, y: 1.4, w: 8.8, h: 1.1, fontSize: 36, bold: true, color: 'FFFFFF' });
+            s1.addText(`Mata Pelajaran: ${mapel}  |  ${jenjangText}`, { x: 0.6, y: 2.5, w: 8.8, h: 0.5, fontSize: 16, color: 'E0E7FF' });
+            let infoLines = [];
+            if (guru || sekolah) {
+                infoLines.push(`Penyaji: ${guru || '-'}${sekolah ? ` (${sekolah})` : ''}`);
+            }
+            infoLines.push(`Model Pembelajaran: ${model}`);
+            s1.addShape(pptx.ShapeType.rect, { x: 0.6, y: 3.3, w: 8.8, h: 1.2, fill: { color: secondaryColor }, line: { color: accentColor, width: 1 } });
+            s1.addText(infoLines.join('\n'), { x: 0.8, y: 3.45, w: 8.4, h: 0.9, fontSize: 14, color: 'FFFFFF' });
+            s1.addNotes(slidesData[0]?.note || '');
+
+            // SLIDE 2: TUJUAN PEMBELAJARAN
+            let s2 = pptx.addSlide();
+            s2.background = { color: 'F8FAFC' };
+            s2.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 1.1, fill: { color: primaryColor } });
+            s2.addText('TUJUAN PEMBELAJARAN', { x: 0.6, y: 0.3, w: 8.8, h: 0.5, fontSize: 22, bold: true, color: 'FFFFFF' });
+            s2.addText([
+                { text: `• Memahami konsep dan makna mendalam tentang ${bab}.\n\n`, options: { fontSize: 16, color: '1E293B' } },
+                { text: `• Menganalisis penerapan nyata ${bab} dalam kehidupan di sekolah maupun masyarakat.\n\n`, options: { fontSize: 16, color: '1E293B' } },
+                { text: `• Memecahkan studi kasus secara kolaboratif, kritis, dan bertanggung jawab dalam kelompok.`, options: { fontSize: 16, color: '1E293B' } }
+            ], { x: 0.7, y: 1.5, w: 8.6, h: 3.5 });
+            s2.addNotes(slidesData[1]?.note || '');
+
+            // SLIDE 3: PERTANYAAN PEMANTIK
+            let s3 = pptx.addSlide();
+            s3.background = { color: primaryColor };
+            s3.addText('PERTANYAAN PEMANTIK (MARI BERPIKIR KRITIS)', { x: 0.6, y: 0.5, w: 8.8, h: 0.6, fontSize: 22, bold: true, color: accentColor });
+            s3.addShape(pptx.ShapeType.rect, { x: 0.6, y: 1.4, w: 4.2, h: 3.2, fill: { color: secondaryColor }, line: { color: 'FFFFFF', width: 1 } });
+            s3.addText(`Pertanyaan 1:\n\nMengapa pemahaman dan penerapan ${bab} sangat penting dalam kehidupan kita sehari-hari?`, { x: 0.8, y: 1.6, w: 3.8, h: 2.8, fontSize: 15, color: 'FFFFFF' });
+            s3.addShape(pptx.ShapeType.rect, { x: 5.2, y: 1.4, w: 4.2, h: 3.2, fill: { color: secondaryColor }, line: { color: 'FFFFFF', width: 1 } });
+            s3.addText(`Pertanyaan 2:\n\nApa dampak yang terjadi apabila nilai-nilai ${bab} diabaikan di lingkungan sekolah?`, { x: 5.4, y: 1.6, w: 3.8, h: 2.8, fontSize: 15, color: 'FFFFFF' });
+            s3.addNotes(slidesData[2]?.note || '');
+
+            // SLIDE 4: 3 PILAR UTAMA MATERI
+            let s4 = pptx.addSlide();
+            s4.background = { color: 'F8FAFC' };
+            s4.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 1.1, fill: { color: primaryColor } });
+            s4.addText(`EKSPLORASI KONSEP INTI: ${bab.toUpperCase()}`, { x: 0.6, y: 0.3, w: 8.8, h: 0.5, fontSize: 21, bold: true, color: 'FFFFFF' });
+
+            const pillars = [
+                { title: `1. ${p1}`, desc: `Landasan teori, definisi, dan ruang lingkup mendasar ${bab} pada mata pelajaran ${mapel}.`, color: '4F46E5' },
+                { title: `2. ${p2}`, desc: `Wujud sikap dan tindakan nyata dalam keseharian peserta didik di sekolah maupun rumah.`, color: '059669' },
+                { title: `3. ${p3}`, desc: `Dampak positif bagi pembentukan karakter unggul, integritas, dan keharmonisan sosial.`, color: 'D97706' }
+            ];
+            pillars.forEach((pl, i) => {
+                let xPos = 0.5 + (i * 3.1);
+                s4.addShape(pptx.ShapeType.rect, { x: xPos, y: 1.45, w: 2.85, h: 3.5, fill: { color: 'FFFFFF' }, line: { color: pl.color, width: 2 } });
+                s4.addShape(pptx.ShapeType.rect, { x: xPos, y: 1.45, w: 2.85, h: 0.15, fill: { color: pl.color } });
+                s4.addText(pl.title, { x: xPos + 0.15, y: 1.75, w: 2.55, h: 0.8, fontSize: 14, bold: true, color: '1E1B4B' });
+                s4.addText(pl.desc, { x: xPos + 0.15, y: 2.6, w: 2.55, h: 2.1, fontSize: 12, color: '475569' });
+            });
+            s4.addNotes(slidesData[3]?.note || '');
+
+            // SLIDE 5: AKTIVITAS DISKUSI KELOMPOK
+            let s5 = pptx.addSlide();
+            s5.background = { color: primaryColor };
+            s5.addText('TANTANGAN DISKUSI KELOMPOK (LKPD)', { x: 0.6, y: 0.5, w: 8.8, h: 0.6, fontSize: 22, bold: true, color: accentColor });
+            s5.addText(`Sintaks Pembelajaran: ${model}`, { x: 0.6, y: 1.1, w: 8.8, h: 0.4, fontSize: 14, color: 'E0E7FF' });
+            s5.addShape(pptx.ShapeType.rect, { x: 0.6, y: 1.7, w: 8.8, h: 3.1, fill: { color: secondaryColor }, line: { color: accentColor, width: 1.5 } });
+            s5.addText([
+                { text: `Instruksi Kerja Kelompok (4–5 Siswa):\n\n`, options: { fontSize: 16, bold: true, color: accentColor } },
+                { text: `1. Analisislah studi kasus permasalahan terkait ${bab} pada lembar LKPD Kelompok.\n`, options: { fontSize: 15, color: 'FFFFFF' } },
+                { text: `2. Identifikasi akar penyebab masalah, dampak sosial, dan rumuskan solusi terbaiknya.\n`, options: { fontSize: 15, color: 'FFFFFF' } },
+                { text: `3. Siapkan juru bicara kelompok untuk mempresentasikan hasil diskusi selama 3 menit.`, options: { fontSize: 15, color: 'FFFFFF' } }
+            ], { x: 0.85, y: 1.9, w: 8.3, h: 2.7 });
+            s5.addNotes(slidesData[4]?.note || '');
+
+            // SLIDE 6: KESIMPULAN & REFLEKSI
+            let s6 = pptx.addSlide();
+            s6.background = { color: 'F8FAFC' };
+            s6.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 1.1, fill: { color: primaryColor } });
+            s6.addText('KESIMPULAN & REFLEKSI DIRI', { x: 0.6, y: 0.3, w: 8.8, h: 0.5, fontSize: 22, bold: true, color: 'FFFFFF' });
+            s6.addShape(pptx.ShapeType.rect, { x: 0.6, y: 1.5, w: 8.8, h: 1.4, fill: { color: 'EEF2FF' }, line: { color: '4F46E5', width: 1 } });
+            s6.addText(`Intisari Pembelajaran:\nMengamalkan nilai ${bab} membangun integritas diri, kepercayaan lingkungan, serta menguatkan karakter Profil Pelajar Pancasila.`, { x: 0.8, y: 1.65, w: 8.4, h: 1.1, fontSize: 14, color: '1E1B4B' });
+            s6.addShape(pptx.ShapeType.rect, { x: 0.6, y: 3.2, w: 8.8, h: 1.4, fill: { color: 'FEF3C7' }, line: { color: 'D97706', width: 1 } });
+            s6.addText(`Komitmen Aksi Nyata:\nMulailah membiasakan sikap ${bab} dari hal-hal kecil setiap hari secara jujur dan konsisten.`, { x: 0.8, y: 3.35, w: 8.4, h: 1.1, fontSize: 14, color: '78350F' });
+            s6.addNotes(slidesData[5]?.note || '');
+
+            pptx.writeFile({ fileName: `Presentasi_${bab.replace(/\s+/g, '_')}.pptx` });
+        }
+
+        // DOWNLOAD HANDOUT MEDIA KE WORD (.DOC) DENGAN PEMISAH HALAMAN TIAP BAGIAN
+        function downloadWordMedia() {
+            const clone = document.getElementById("exportMediaContent").cloneNode(true);
+            clone.querySelectorAll('.no-print, .screen-only').forEach(el => el.remove());
+            clone.querySelectorAll('.print-only').forEach(el => el.classList.remove('hidden'));
+
+            clone.querySelectorAll('.tab-content').forEach((el, idx) => {
+                el.classList.remove('hidden');
+                if (idx > 0) {
+                    const pageBreak = document.createElement('p');
+                    pageBreak.style.pageBreakBefore = 'always';
+                    pageBreak.style.margin = '0';
+                    pageBreak.style.padding = '0';
+                    pageBreak.style.lineHeight = '0';
+                    pageBreak.style.fontSize = '1pt';
+                    pageBreak.innerHTML = '<br clear="all" style="mso-special-character:line-break; page-break-before:always" />';
+                    el.parentNode.insertBefore(pageBreak, el);
+                }
+            });
+
+            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' " +
+                "xmlns:w='urn:schemas-microsoft-com:office:word' " +
+                "xmlns='http://www.w3.org/TR/REC-html40'>" +
+                "<head><meta charset='utf-8'><title>Handout Media Pembelajaran</title>" +
+                "<style>" +
+                "body { font-family: 'Calibri', 'Arial', sans-serif; font-size: 11pt; line-height: 1.4; color: #1e293b; }" +
+                "h1 { font-size: 15pt; font-weight: bold; text-align: center; margin: 0; }" +
+                "h2 { font-size: 12pt; font-weight: bold; text-align: center; margin: 4px 0; }" +
+                "h3 { font-size: 11.5pt; font-weight: bold; color: #1e1b4b; margin-top: 12px; }" +
+                "</style></head><body>";
+            const footer = "</body></html>";
+            const sourceHTML = header + clone.innerHTML + footer;
+
+            const blob = new Blob(['\ufeff', sourceHTML], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const fileDownload = document.createElement("a");
+            document.body.appendChild(fileDownload);
+            fileDownload.href = url;
+            fileDownload.download = 'Handout_Media_Pembelajaran.doc';
+            fileDownload.click();
+            document.body.removeChild(fileDownload);
+            URL.revokeObjectURL(url);
+        }
+
+        document.querySelectorAll('input, select').forEach(input => {
+            input.addEventListener('change', updateMediaContent);
+            input.addEventListener('input', updateMediaContent);
+        });
+
+        updateMediaContent();
+    </script>
+</body>
+</html>
