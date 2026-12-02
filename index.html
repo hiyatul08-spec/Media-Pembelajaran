@@ -49,7 +49,10 @@
                 <p class="text-xs text-indigo-200">Slide Presentasi Kelas, Kartu Konsep (Flashcard), Infografis Peta Konsep, Studi Kasus & Kuis Interaktif</p>
             </div>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
+            <button onclick="downloadStudentQuizHTML()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs md:text-sm px-3 py-2 rounded-lg font-bold transition flex items-center gap-1.5 shadow">
+                <i class="fa-solid fa-user-graduate"></i> Download Kuis Siswa (.HTML)
+            </button>
             <button onclick="downloadMediaHTML()" class="bg-amber-500 hover:bg-amber-600 text-indigo-950 text-xs md:text-sm px-3 py-2 rounded-lg font-bold transition flex items-center gap-1.5 shadow">
                 <i class="fa-solid fa-file-code"></i> Download Media Offline (.HTML)
             </button>
@@ -1129,6 +1132,294 @@
             setTimeout(() => {
                 window.print();
             }, 100);
+        }
+
+        // DOWNLOAD KUIS KHUSUS SISWA (LOGIN NISN, ANTI-MENGULANG, SKOR DISEMBUNYIKAN)
+        function downloadStudentQuizHTML() {
+            const jenjangText = document.getElementById('inputJenjang').options[document.getElementById('inputJenjang').selectedIndex].text;
+            const mapel = document.getElementById('inputMapel').value;
+            const bab = document.getElementById('inputBab').value || 'Materi Utama';
+            const guru = document.getElementById('inputGuru').value.trim();
+            const sekolah = document.getElementById('inputSekolah').value.trim();
+
+            const questionsJSON = JSON.stringify(quizQuestions);
+            const penyajiInfo = (guru || sekolah) ? `<p class="text-xs text-indigo-200 mt-1">Guru: ${guru || '-'}${sekolah ? ' • ' + sekolah : ''}</p>` : '';
+
+            const studentHTML = `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Evaluasi: ${bab} - ${mapel}</title>
+    <script src="https://cdn.tailwindcss.com"><\/script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 min-h-screen flex flex-col justify-between">
+    <header class="bg-indigo-950 text-white py-5 px-4 shadow-md text-center border-b-4 border-amber-400">
+        <span class="inline-block bg-amber-400 text-indigo-950 text-[10px] font-black px-3 py-0.5 rounded-full uppercase tracking-wider mb-1.5">Evaluasi Pembelajaran Online</span>
+        <h1 class="text-lg md:text-2xl font-black uppercase tracking-wide">${bab}</h1>
+        <p class="text-xs md:text-sm text-indigo-200 font-semibold mt-0.5">${mapel} • ${jenjangText}</p>
+        ${penyajiInfo}
+    </header>
+
+    <main class="max-w-2xl w-full mx-auto p-4 md:p-6 my-auto">
+        <div id="quizContainer" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 md:p-8"></div>
+    </main>
+
+    <footer class="text-center text-[11px] text-slate-400 py-4">
+        Sistem Evaluasi Terintegrasi • Satu Peserta Satu Kali Pengerjaan
+    </footer>
+
+    <script>
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxxg_6D_IlVfkZcnopK-NaZPNOSUZ7Mp0rRZiC0l4J_jhKMRDbAVf261O6OCtZFrQTAgg/exec";
+        const QUIZ_STORAGE_KEY = "kuis_selesai_" + ${JSON.stringify(mapel + "_" + bab)}.replace(/\s+/g, "_");
+        const quizQuestions = ${questionsJSON};
+
+        let studentNISN = "";
+        let studentName = "";
+        let studentClass = "";
+        let quizIndex = 0;
+        let quizScore = 0;
+        let selectedOption = null;
+
+        function cekSudahMengerjakanLokal() {
+            try {
+                const saved = localStorage.getItem(QUIZ_STORAGE_KEY);
+                return saved ? JSON.parse(saved) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function renderLockedScreen(info, isDuplicateServer = false) {
+            const box = document.getElementById('quizContainer');
+            box.innerHTML = \`
+                <div class="text-center py-6 space-y-4">
+                    <div class="w-16 h-16 mx-auto \${isDuplicateServer ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600'} rounded-full flex items-center justify-center text-3xl">
+                        <i class="fa-solid \${isDuplicateServer ? 'fa-ban' : 'fa-circle-check'}"></i>
+                    </div>
+                    <h2 class="text-xl font-black text-indigo-950">\${isDuplicateServer ? 'Akses Ditolak: NISN Sudah Terdaftar!' : 'Kuis Telah Selesai Dikerjakan'}</h2>
+                    <p class="text-xs md:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                        \${isDuplicateServer
+                            ? 'Nomor NISN yang kamu masukkan sudah tercatat di sistem guru. Setiap siswa hanya diperbolehkan mengerjakan kuis <strong>1 kali</strong>.'
+                            : 'Jawaban kamu telah berhasil direkam dan dikirim ke sistem penilaian guru. Kamu tidak dapat mengulangi kuis ini.'}
+                    </p>
+                    \${info ? \`
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 max-w-sm mx-auto text-xs text-left space-y-1">
+                        <p><strong>NISN:</strong> \${info.nisn}</p>
+                        <p><strong>Nama Siswa:</strong> \${info.nama}</p>
+                        <p><strong>Kelas:</strong> \${info.kelas}</p>
+                        <p><strong>Status:</strong> <span class="text-emerald-700 font-bold">Terkirim ke Rekap Guru</span></p>
+                    </div>\` : ''}
+                </div>
+            \`;
+        }
+
+        function renderLoginScreen() {
+            const existing = cekSudahMengerjakanLokal();
+            if (existing) {
+                renderLockedScreen(existing, false);
+                return;
+            }
+
+            const box = document.getElementById('quizContainer');
+            box.innerHTML = \`
+                <div class="space-y-5">
+                    <div class="text-center border-b border-slate-100 pb-4">
+                        <h2 class="text-lg font-black text-indigo-950 uppercase">Login Peserta Ujian</h2>
+                        <p class="text-xs text-slate-500 mt-1">Masukkan NISN, Nama Lengkap, dan Kelas dengan benar. Kuis hanya dapat dikerjakan <strong>1 kali</strong>.</p>
+                    </div>
+                    <div class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">NISN (Nomor Induk Siswa Nasional) <span class="text-rose-600">*</span></label>
+                            <input type="text" id="inputNISN" inputmode="numeric" maxlength="15" placeholder="Masukkan NISN..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Siswa <span class="text-rose-600">*</span></label>
+                            <input type="text" id="inputNama" placeholder="Masukkan nama lengkap..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kelas <span class="text-rose-600">*</span></label>
+                            <input type="text" id="inputKelas" placeholder="Contoh: VII-A" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i>
+                            <strong>Perhatian:</strong> Setelah menekan tombol mulai, pastikan tidak menutup halaman sebelum seluruh 10 soal selesai dikirim.
+                        </div>
+                        <button onclick="mulaiUjian()" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-3 rounded-xl shadow-md text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-right-to-bracket"></i> Masuk & Mulai Kuis
+                        </button>
+                    </div>
+                </div>
+            \`;
+        }
+
+        function mulaiUjian() {
+            const nisn = document.getElementById('inputNISN').value.trim();
+            const nama = document.getElementById('inputNama').value.trim();
+            const kelas = document.getElementById('inputKelas').value.trim();
+
+            if (!nisn || !/^[0-9]{4,15}$/.test(nisn)) {
+                alert("Harap masukkan NISN berupa angka yang valid!");
+                return;
+            }
+            if (!nama || !kelas) {
+                alert("Harap lengkapi Nama Lengkap dan Kelas terlebih dahulu!");
+                return;
+            }
+
+            studentNISN = nisn;
+            studentName = nama.toUpperCase();
+            studentClass = kelas.toUpperCase();
+            quizIndex = 0;
+            quizScore = 0;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const box = document.getElementById('quizContainer');
+            if (quizIndex >= quizQuestions.length) {
+                selesaiDanKirim();
+                return;
+            }
+
+            selectedOption = null;
+            const qObj = quizQuestions[quizIndex];
+            const progressPct = Math.round(((quizIndex + 1) / quizQuestions.length) * 100);
+
+            box.innerHTML = \`
+                <div class="space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-slate-600 border-b border-slate-100 pb-3">
+                        <span><i class="fa-solid fa-id-card text-indigo-600 mr-1"></i> <strong>\${studentNISN}</strong> • \${studentName} (\${studentClass})</span>
+                        <span class="bg-indigo-100 text-indigo-800 font-bold px-2.5 py-1 rounded-full">Soal \${quizIndex + 1} / \${quizQuestions.length}</span>
+                    </div>
+
+                    <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                        <div class="bg-indigo-600 h-full transition-all" style="width: \${progressPct}%"></div>
+                    </div>
+
+                    <p class="font-bold text-slate-900 text-sm md:text-base leading-relaxed pt-1">\${quizIndex + 1}. \${qObj.q}</p>
+
+                    <div class="space-y-2.5">
+                        \${qObj.options.map((opt, idx) => \`
+                            <button type="button" id="opt-btn-\${idx}" onclick="pilihJawaban(\${idx})" class="opt-choice w-full text-left p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/50 text-xs md:text-sm font-medium transition flex items-start gap-3">
+                                <span id="opt-badge-\${idx}" class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">\${String.fromCharCode(65 + idx)}</span>
+                                <span class="leading-relaxed">\${opt}</span>
+                            </button>
+                        \`).join('')}
+                    </div>
+
+                    <div class="pt-3 flex justify-end border-t border-slate-100">
+                        <button onclick="lanjutSoal()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold shadow flex items-center gap-2 transition">
+                            \${quizIndex + 1 < quizQuestions.length ? 'Simpan & Soal Berikutnya' : 'Selesai & Kirim Jawaban'} <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            \`;
+        }
+
+        function pilihJawaban(idx) {
+            selectedOption = idx;
+            document.querySelectorAll('.opt-choice').forEach((btn, i) => {
+                const badge = document.getElementById('opt-badge-' + i);
+                if (i === idx) {
+                    btn.className = "opt-choice w-full text-left p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-950 text-xs md:text-sm font-bold transition flex items-start gap-3 shadow-sm";
+                    badge.className = "w-6 h-6 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+                } else {
+                    btn.className = "opt-choice w-full text-left p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 text-slate-700 text-xs md:text-sm font-medium transition flex items-start gap-3";
+                    badge.className = "w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+                }
+            });
+        }
+
+        function lanjutSoal() {
+            if (selectedOption === null) {
+                alert("Silakan pilih salah satu jawaban terlebih dahulu!");
+                return;
+            }
+            if (selectedOption === quizQuestions[quizIndex].ans) {
+                quizScore++;
+            }
+            quizIndex++;
+            renderQuestion();
+        }
+
+        async function selesaiDanKirim() {
+            const nilaiAkhir = Math.round((quizScore / quizQuestions.length) * 100);
+            const box = document.getElementById('quizContainer');
+
+            box.innerHTML = \`
+                <div class="text-center py-8 space-y-3">
+                    <i class="fa-solid fa-spinner fa-spin text-3xl text-indigo-600"></i>
+                    <h3 class="text-base font-bold text-slate-800">Memverifikasi NISN & Mengirim Jawaban...</h3>
+                    <p class="text-xs text-slate-500">Mohon tunggu sebentar, jangan tutup halaman ini.</p>
+                </div>
+            \`;
+
+            const payload = {
+                nisn: studentNISN,
+                nama: studentName,
+                kelas: studentClass,
+                skor: nilaiAkhir
+            };
+
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+
+                if (result && result.status === "DUPLICATE") {
+                    localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(payload));
+                    renderLockedScreen(payload, true);
+                    return;
+                }
+
+                localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(payload));
+                renderLockedScreen(payload, false);
+            } catch (err) {
+                // Fallback jika browser memblokir pembacaan respons JSON lintas-domain
+                try {
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(payload));
+                    renderLockedScreen(payload, false);
+                } catch (e2) {
+                    box.innerHTML = \`
+                        <div class="text-center py-6 space-y-3">
+                            <div class="w-14 h-14 mx-auto bg-rose-100 text-rose-600 rounded-full flex items-center justify-center text-2xl">
+                                <i class="fa-solid fa-wifi"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-rose-700">Koneksi Terputus</h3>
+                            <p class="text-xs text-slate-600">Jawaban belum terkirim karena gangguan internet. Periksa koneksi lalu tekan tombol di bawah.</p>
+                            <button onclick="selesaiDanKirim()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow">
+                                <i class="fa-solid fa-rotate-right mr-1"></i> Kirim Ulang Jawaban
+                            </button>
+                        </div>
+                    \`;
+                }
+            }
+        }
+
+        renderLoginScreen();
+    <\/script>
+</body>
+</html>\`;
+
+            const blob = new Blob([studentHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = \`Kuis_Siswa_\${bab.replace(/\s+/g, '_')}.html\`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         }
 
         // DOWNLOAD MEDIA SEBAGAI FILE HTML OFFLINE SIAP TAYANG DI KELAS
