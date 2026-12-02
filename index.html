@@ -4,11 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generator Media Pembelajaran Interaktif Kurikulum Merdeka</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- PptxGenJS CDN untuk Export ke PowerPoint (.pptx) -->
     <script src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
     <style>
         @media print {
@@ -1063,7 +1060,6 @@
             }, 100);
         }
 
-        // DOWNLOAD KUIS KHUSUS SISWA (LOGIN NISN, ANTI-MENGULANG, SKOR DISEMBUNYIKAN)
         function downloadStudentQuizHTML() {
             const jenjangText = document.getElementById('inputJenjang').options[document.getElementById('inputJenjang').selectedIndex].text;
             const mapel = document.getElementById('inputMapel').value;
@@ -1077,6 +1073,8 @@
                 ? '<p class="text-xs text-indigo-200 mt-1">Guru: ' + (guru || '-') + (sekolah ? ' • ' + sekolah : '') + '</p>'
                 : '';
 
+            const closeScriptTag = '<' + '/script>';
+
             const lines = [
                 '<!DOCTYPE html>',
                 '<html lang="id">',
@@ -1084,7 +1082,7 @@
                 '    <meta charset="UTF-8">',
                 '    <meta name="viewport" content="width=device-width, initial-scale=1.0">',
                 '    <title>Kuis Evaluasi: ' + bab + ' - ' + mapel + '</title>',
-                '    <script src="https://cdn.tailwindcss.com"><\/script>',
+                '    <script src="https://cdn.tailwindcss.com">' + closeScriptTag,
                 '    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">',
                 '</head>',
                 '<body class="bg-slate-100 font-sans text-slate-800 min-h-screen flex flex-col justify-between">',
@@ -1255,7 +1253,7 @@
                 '        }',
                 '',
                 '        renderLoginScreen();',
-                '    <\/script>',
+                '    ' + closeScriptTag,
                 '</body>',
                 '</html>'
             ];
